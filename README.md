@@ -48,3 +48,11 @@ tp_br_chrep"	SCH SID 级备份通路与 CH_REPAIR 通道修复	"(1) 经 CIB 0x0~
 (3) 配置 sch_backup_en[ch*4+sid] one-hot 使能备份 bank，经 TEST_GEN 对备份/非备份 bank 并发 ACT→WR→RD，预期结果C。"	CIB 配置窗口可达；DRAM_MODULE 按通道修复后组织建模	"**预期结果A：** 有效映射项访问被前向两级并行比较 2 选 1 正确替换，地址/数据经 DRAM_MODULE 核对无误路由。
 **预期结果B：** map_miss 触发读清告警，读后清零不残留；无效映射访问不替换。
 **预期结果C：** 备份命令/数据走 o_bk_* 备份通路，广播副本一致，备份读副本并回主通路第二级仲裁，非备份 bank 访问不受影响。"
+
+tc_br_wdr_0	tp_br_pp_wdr	HOST_PP IEEE1500 WDR 编解码（Host_pp_wdr）	"(1) 经 1500 链下发 MODE_REGISTER_DUMP_SET 指令，验证 Host_pp_wdr 解析与 S18 帧结构编解码，预期结果A。
+(2) WDR 下发同时经 Bridge APB 下发 MRS 至同一 MR，验证 MRS 冲突优先仲裁，预期结果B。
+(3) WDR 编码结果经 1500 链读回，与本侧影子寄存器比对，预期结果C。"	IEEE1500_master 链路可用（icts ieee_1500_ctrl）；Bridge APB 窗口可达	"**预期结果A：** MODE_REGISTER_DUMP_SET 正确解析，S18 帧结构按协议编码无错位。
+**预期结果B：** 冲突时 MRS 优先生效，WDR 侧不产生影子寄存器误写。
+**预期结果C：** 读回编码与影子寄存器当前值一致。"
+
+
